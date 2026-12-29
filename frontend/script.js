@@ -1,6 +1,6 @@
-
 const API_URL =
-    "https://app-be396f0f3691fd2b.up.railway.app";
+    "https://employee-leave-management-system-production-24d206bc.up.railway.app";
+
 
 document.getElementById("registerForm")
     .addEventListener("submit", async function(event) {
