@@ -1,6 +1,7 @@
 package com.example.leavemanagement.config;
 
 import com.example.leavemanagement.repository.EmployeeRepository;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -40,6 +41,8 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
+                // Without this, errors from public requests are reported as 401.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/employees/register").permitAll()
                 .anyRequest().authenticated()
             )
