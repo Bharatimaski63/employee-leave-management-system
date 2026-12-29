@@ -1,6 +1,9 @@
 
 package com.example.leavemanagement.exception;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -8,60 +11,55 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Map;
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Handle invalid input
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(
             MethodArgumentNotValidException ex) {
 
+        Map<String, String> response = new HashMap<>();
+        response.put("error", "Bad Request");
+        response.put("message", "Invalid input details");
+
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of(
-                        "error", "Bad Request",
-                        "message", "Please provide valid registration details"
-                ));
+                .body(response);
     }
 
-    // Handle response status errors (such as duplicate email: 409)
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> handleResponseStatus(
             ResponseStatusException ex) {
 
+        Map<String, String> response = new HashMap<>();
+        response.put("error", "Request Failed");
+        response.put("message",
+                ex.getReason() != null ? ex.getReason() : "Request failed");
+
         return ResponseEntity.status(ex.getStatusCode())
-                .body(Map.of(
-                        "error", ex.getStatusCode().toString(),
-                        "message", ex.getReason() != null
-                                ? ex.getReason()
-                                : "Request failed"
-                ));
+                .body(response);
     }
 
-    // Handle other bad requests
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleBadRequest(
             IllegalArgumentException ex) {
 
+        Map<String, String> response = new HashMap<>();
+        response.put("error", "Bad Request");
+        response.put("message", ex.getMessage());
+
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of(
-                        "error", "Bad Request",
-                        "message", ex.getMessage() != null
-                                ? ex.getMessage()
-                                : "Invalid request"
-                ));
+                .body(response);
     }
 
-    // Handle unexpected server errors
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneral(
             Exception ex) {
 
+        Map<String, String> response = new HashMap<>();
+        response.put("error", "Internal Server Error");
+        response.put("message", "An unexpected error occurred");
+
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of(
-                        "error", "Internal Server Error",
-                        "message", "An unexpected error occurred"
-                ));
+                .body(response);
     }
 }
