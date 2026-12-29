@@ -19,7 +19,7 @@ Java 17, Spring Boot 3.2.4, Spring Web, Spring Data JPA, Spring Security, Bean V
 - `PUT /api/admin/leaves/{id}/approve?remark=...` (admin only)
 - `PUT /api/admin/leaves/{id}/reject?remark=...` (admin only)
 
-Use HTTP Basic authentication with the registered employee email and password. The admin account is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+Use HTTP Basic authentication with the registered employee email and password. The admin account is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The default admin login works only with the in-memory H2 database; with any other database, no admin is created unless both variables are set. Changing `ADMIN_PASSWORD` later does not change an existing account's password.
 
 ## Railway PostgreSQL
 In the Railway application service, add variable references to the PostgreSQL service:
