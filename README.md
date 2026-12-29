@@ -1,12 +1,12 @@
 Employee Leave Management System API
 
-#Introduction
+# Introduction
 
 The Employee Leave Management System is a Java Spring Boot REST API developed to simplify and manage employee leave applications.
 
 It allows employees to register, log in using HTTP Basic authentication, apply for leave, and view their personal leave history. Administrators can review leave requests and approve or reject them.
 
-#Objectives
+# Objectives
 
 - Simplify the employee leave application process.
 - Provide secure employee authentication.
@@ -14,7 +14,7 @@ It allows employees to register, log in using HTTP Basic authentication, apply f
 - Allow administrators to manage leave requests.
 - Store leave information in a database.
 
-#Technologies Used
+# Technologies Used
 
 - Java 17
 - Spring Boot 3.2.4
@@ -27,7 +27,7 @@ It allows employees to register, log in using HTTP Basic authentication, apply f
 - Maven
 - GitHub
 
-#Features
+# Features
 
 1. Employee registration.
 2. HTTP Basic authentication.
@@ -40,7 +40,7 @@ It allows employees to register, log in using HTTP Basic authentication, apply f
 9. Password encryption.
 10. Database integration.
 
-#API Endpoints
+# API Endpoints
 
 Method| Endpoint| Description
 POST| "/api/employees/register"| Register an employee
@@ -50,11 +50,11 @@ GET| "/api/admin/leaves"| View all leave requests
 PUT| "/api/admin/leaves/{id}/approve"| Approve a leave request
 PUT| "/api/admin/leaves/{id}/reject"| Reject a leave request
 
-$Database
+# Database
 
 The project uses PostgreSQL for persistent database storage and an in-memory H2 database for local practice.
 
-#How to Run Locally
+# How to Run Locally
 
 1. Install Java 17 or later.
 2. Install Maven.
@@ -64,7 +64,7 @@ The project uses PostgreSQL for persistent database storage and an in-memory H2 
 
 "mvn spring-boot:run"
 
-#Project Structure
+# Project Structure
 
 - "config" – Security configuration.
 - "controller" – REST API controllers.
@@ -74,13 +74,13 @@ The project uses PostgreSQL for persistent database storage and an in-memory H2 
 - "service" – Business logic.
 - "resources" – Application configuration.
 
-$Security
+# Security
 
 The application uses Spring Security and HTTP Basic authentication. Employee passwords are encrypted before being stored.
 
 Admin credentials should be configured using environment variables. Never publish passwords or database credentials in GitHub.
 
-#Future Enhancements
+# Future Enhancements
 
 - Token-based authentication.
 - Improved account security.
@@ -89,10 +89,10 @@ Admin credentials should be configured using environment variables. Never publis
 - Additional automated tests.
 - Improved user interface.
 
-#Conclusion
+# Conclusion
 
 The Employee Leave Management System API provides a simple and structured solution for managing employee leave requests. This project helped develop practical knowledge of Java, Spring Boot, REST APIs, database integration, and application security.
 
-#Project Status
+# Project Status
 
 Educational internship project – development and testing.
