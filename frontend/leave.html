@@ -10,28 +10,62 @@
 <body>
 
 <header>
-    <h1>Employee Leave Management</h1>
+    <h1>Employee Leave Management System</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="leave.html">Apply Leave</a>
+        <a href="admin.html">Admin Dashboard</a>
+    </nav>
 </header>
 
 <div class="container">
+
     <h2>Apply for Leave</h2>
 
-    <form>
-        <label>Employee ID</label>
-        <input type="number" placeholder="Enter employee ID" required>
+    <form id="leaveForm">
 
-        <label>Leave Start Date</label>
-        <input type="date" required>
+        <label>Employee Email</label>
+        <input type="email" id="email"
+               placeholder="Enter registered email" required>
 
-        <label>Leave End Date</label>
-        <input type="date" required>
+        <label>Password</label>
+        <input type="password" id="password"
+               placeholder="Enter your password" required>
+
+        <label>Start Date</label>
+        <input type="date" id="startDate" required>
+
+        <label>End Date</label>
+        <input type="date" id="endDate" required>
 
         <label>Reason for Leave</label>
-        <input type="text" placeholder="Enter reason" required>
+        <input type="text" id="reason"
+               maxlength="500"
+               placeholder="Enter reason for leave" required>
 
-        <button type="button">Submit Leave</button>
+        <button type="submit">Submit Leave Request</button>
+
     </form>
+
+    <p id="message"></p>
+
+    <hr>
+
+    <h2>My Leave History</h2>
+
+    <button type="button" id="historyButton">
+        View Leave History
+    </button>
+
+    <div id="history"></div>
+
 </div>
+
+<footer>
+    <p>Employee Leave Management System | 2026</p>
+</footer>
+
+<script src="leave.js"></script>
 
 </body>
 </html>
