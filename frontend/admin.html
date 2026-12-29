@@ -9,28 +9,30 @@
 </head>
 <body>
 
-<header>
     <h1>Admin Dashboard</h1>
-    <p>Employee Leave Management System</p>
-</header>
+    <p>Employee Leave Management</p>
 
-<div class="container">
-    <h2>Leave Requests</h2>
+    <button onclick="loadLeaves()">Refresh Requests</button>
+    <button onclick="logout()">Logout</button>
 
-    <table border="1" width="100%" cellpadding="10">
-        <tr>
-            <th>Employee ID</th>
-            <th>Leave Details</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
-        <tr>
-            <td colspan="4">
-                Leave requests will appear here.
-            </td>
-        </tr>
+    <p id="message"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Admin Remark</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="leaveTableBody">
+        </tbody>
     </table>
-</div>
 
+    <script src="admin.js"></script>
 </body>
 </html>
