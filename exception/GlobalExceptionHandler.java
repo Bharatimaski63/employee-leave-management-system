@@ -18,48 +18,46 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleValidation(
             MethodArgumentNotValidException ex) {
 
-        Map<String, String> response = new HashMap<>();
-        response.put("error", "Bad Request");
-        response.put("message", "Invalid input details");
+        Map<String, String> body = new HashMap<>();
+        body.put("error", "Bad Request");
+        body.put("message", "Please provide valid registration details");
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(response);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> handleResponseStatus(
             ResponseStatusException ex) {
 
-        Map<String, String> response = new HashMap<>();
-        response.put("error", "Request Failed");
-        response.put("message",
-                ex.getReason() != null ? ex.getReason() : "Request failed");
+        Map<String, String> body = new HashMap<>();
+        body.put("error", ex.getStatusCode().toString());
+        body.put("message", ex.getReason() != null
+                ? ex.getReason() : "Request failed");
 
-        return ResponseEntity.status(ex.getStatusCode())
-                .body(response);
+        return ResponseEntity.status(ex.getStatusCode()).body(body);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleBadRequest(
             IllegalArgumentException ex) {
 
-        Map<String, String> response = new HashMap<>();
-        response.put("error", "Bad Request");
-        response.put("message", ex.getMessage());
+        Map<String, String> body = new HashMap<>();
+        body.put("error", "Bad Request");
+        body.put("message", ex.getMessage() != null
+                ? ex.getMessage() : "Invalid request");
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(response);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneral(
             Exception ex) {
 
-        Map<String, String> response = new HashMap<>();
-        response.put("error", "Internal Server Error");
-        response.put("message", "An unexpected error occurred");
+        Map<String, String> body = new HashMap<>();
+        body.put("error", "Internal Server Error");
+        body.put("message", "An unexpected error occurred");
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(response);
+                .body(body);
     }
 }
