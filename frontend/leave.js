@@ -1,9 +1,10 @@
+
 const API_URL =
     "https://employee-leave-management-system-production-24d206bc.up.railway.app";
 
 // Employee authentication
 function getAuthHeader() {
-    const email = document.getElementById("email").value;
+    const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
     return "Basic " + btoa(email + ":" + password);
@@ -20,31 +21,33 @@ document.getElementById("leaveForm")
     const leave = {
         startDate: document.getElementById("startDate").value,
         endDate: document.getElementById("endDate").value,
-        reason: document.getElementById("reason").value
+        reason: document.getElementById("reason").value.trim()
     };
 
-    const auth = getAuthHeader();
+    message.textContent = "Submitting leave request...";
 
     try {
         const response = await fetch(API_URL + "/api/leaves", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": auth
+                "Authorization": getAuthHeader()
             },
             body: JSON.stringify(leave)
         });
 
         if (response.ok) {
-            message.textContent = "Leave request submitted successfully!";
+            message.textContent =
+                "Leave request submitted successfully!";
             document.getElementById("leaveForm").reset();
         } else {
             message.textContent =
-                "Leave request failed. Check your login details and dates.";
+                "Submission failed. HTTP " + response.status;
         }
 
     } catch (error) {
-        message.textContent = "Unable to connect to the server.";
+        message.textContent =
+            "Connection error. Please check the server.";
     }
 });
 
@@ -53,18 +56,20 @@ document.getElementById("historyButton")
     .addEventListener("click", async function() {
 
     const history = document.getElementById("history");
-    const auth = getAuthHeader();
+
+    history.textContent = "Loading leave history...";
 
     try {
         const response = await fetch(API_URL + "/api/leaves/my", {
             method: "GET",
             headers: {
-                "Authorization": auth
+                "Authorization": getAuthHeader()
             }
         });
 
         if (!response.ok) {
-            history.textContent = "Unable to load leave history.";
+            history.textContent =
+                "Unable to load history. HTTP " + response.status;
             return;
         }
 
@@ -78,18 +83,41 @@ document.getElementById("historyButton")
         }
 
         records.forEach(leave => {
-            const item = document.createElement("div");
 
-            item.textContent =
-                "Start: " + leave.startDate +
-                " | End: " + leave.endDate +
-                " | Reason: " + leave.reason +
-                " | Status: " + leave.status;
+            const card = document.createElement("div");
+            card.style.background = "#ffffff";
+            card.style.padding = "16px";
+            card.style.margin = "12px 0";
+            card.style.borderRadius = "10px";
+            card.style.border = "1px solid #dce5f2";
 
-            history.appendChild(item);
+            const title = document.createElement("h3");
+            title.textContent = "Leave Application #" + leave.id;
+
+            const details = document.createElement("p");
+            details.textContent =
+                "Start Date: " + leave.startDate +
+                " | End Date: " + leave.endDate;
+
+            const reason = document.createElement("p");
+            reason.textContent = "Reason: " + leave.reason;
+
+            const status = document.createElement("p");
+            status.textContent =
+                "Status: " + (leave.status || "PENDING");
+
+            status.style.fontWeight = "bold";
+
+            const remark = document.createElement("p");
+            remark.textContent =
+                "Admin Remark: " + (leave.adminRemark || "No remark yet");
+
+            card.append(title, details, reason, status, remark);
+            history.appendChild(card);
         });
 
     } catch (error) {
-        history.textContent = "Unable to connect to the server.";
+        history.textContent =
+            "Connection error: Unable to contact the server.";
     }
 });
