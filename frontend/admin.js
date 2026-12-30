@@ -4,32 +4,47 @@ const API_URL =
 
 const auth = sessionStorage.getItem("adminAuth");
 
-if (!auth) {
+const message = document.getElementById("message");
+const tableBody = document.getElementById("leaveTableBody");
+
+function logout() {
+    sessionStorage.removeItem("adminAuth");
     window.location.href = "admin-login.html";
 }
 
-const headers = {
-    "Authorization": "Basic " + auth,
-    "Content-Type": "application/json"
-};
+function safe(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
 
-// Load all employee leave requests
 async function loadLeaves() {
-    const message = document.getElementById("message");
-    const table = document.getElementById("leaveTableBody");
+
+    if (!auth) {
+        window.location.href = "admin-login.html";
+        return;
+    }
 
     message.textContent = "Loading leave requests...";
-    table.replaceChildren();
 
     try {
         const response = await fetch(
             API_URL + "/api/admin/leaves",
-            { headers }
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Basic " + auth
+                }
+            }
         );
 
         if (response.status === 401 || response.status === 403) {
-            message.textContent = "Admin login required.";
-            logout();
+            message.textContent = "Admin authentication failed.";
+            sessionStorage.removeItem("adminAuth");
+            window.location.href = "admin-login.html";
             return;
         }
 
@@ -39,74 +54,85 @@ async function loadLeaves() {
 
         const leaves = await response.json();
 
-        if (leaves.length === 0) {
-            message.textContent = "No leave requests found.";
+        tableBody.innerHTML = "";
+
+        if (!Array.isArray(leaves) || leaves.length === 0) {
+            message.textContent = "No leave applications found.";
             return;
         }
 
-        message.textContent = "Leave requests loaded.";
-
         leaves.forEach(leave => {
+
             const row = document.createElement("tr");
 
-            const values = [
-                leave.employee?.id ?? leave.employeeId ?? "-",
-                leave.startDate ?? "-",
-                leave.endDate ?? "-",
-                leave.reason ?? "-",
-                leave.status ?? "PENDING",
-                leave.adminRemark ?? "-"
-            ];
+            const employeeId =
+                leave.employee?.id ?? leave.employeeId ?? "-";
 
-            values.forEach(value => {
-                const cell = document.createElement("td");
-                cell.textContent = String(value);
-                row.appendChild(cell);
-            });
+            const status = String(leave.status ?? "");
 
-            const actionCell = document.createElement("td");
+            const isPending =
+                status.toUpperCase() === "PENDING";
 
-            if (String(leave.status).toUpperCase() === "PENDING") {
-                const approveButton = document.createElement("button");
-                approveButton.textContent = "Approve";
-                approveButton.onclick = () =>
-                    updateLeave(leave.id, "approve");
+            row.innerHTML = `
+                <td>${safe(employeeId)}</td>
+                <td>${safe(leave.startDate)}</td>
+                <td>${safe(leave.endDate)}</td>
+                <td>${safe(leave.reason)}</td>
+                <td>${safe(status)}</td>
+                <td>${safe(leave.adminRemark)}</td>
+                <td>
+                    ${
+                        isPending
+                        ? `
+                            <button
+                                onclick="decideLeave(${Number(leave.id)}, 'approve')">
+                                Approve
+                            </button>
 
-                const rejectButton = document.createElement("button");
-                rejectButton.textContent = "Reject";
-                rejectButton.onclick = () =>
-                    updateLeave(leave.id, "reject");
+                            <button
+                                onclick="decideLeave(${Number(leave.id)}, 'reject')">
+                                Reject
+                            </button>
+                          `
+                        : "Completed"
+                    }
+                </td>
+            `;
 
-                actionCell.append(approveButton, rejectButton);
-            } else {
-                actionCell.textContent = "Decision completed";
-            }
-
-            row.appendChild(actionCell);
-            table.appendChild(row);
+            tableBody.appendChild(row);
         });
 
-    } catch (error) {
         message.textContent =
-            "Unable to load leave requests: " + error.message;
+            "Loaded " + leaves.length + " leave application(s).";
+
+    } catch (error) {
+        console.error(error);
+        message.textContent =
+            "Unable to load requests: " + error.message;
     }
 }
 
-// Approve or reject a leave request
-async function updateLeave(id, decision) {
+async function decideLeave(id, decision) {
+
     const remark = prompt("Enter admin remark:");
 
-    if (remark === null) return;
+    if (remark === null) {
+        return;
+    }
+
+    const endpoint =
+        API_URL + "/api/admin/leaves/" + id + "/" + decision;
 
     try {
-        const query = new URLSearchParams({ remark });
+        message.textContent = "Updating leave request...";
 
         const response = await fetch(
-            API_URL + "/api/admin/leaves/" +
-            id + "/" + decision + "?" + query,
+            endpoint + "?remark=" + encodeURIComponent(remark),
             {
                 method: "PUT",
-                headers
+                headers: {
+                    "Authorization": "Basic " + auth
+                }
             }
         );
 
@@ -114,20 +140,16 @@ async function updateLeave(id, decision) {
             throw new Error("HTTP " + response.status);
         }
 
-        alert("Leave " + decision + "d successfully!");
+        message.textContent =
+            "Leave request " + decision + "d successfully.";
 
-        loadLeaves();
+        await loadLeaves();
 
     } catch (error) {
-        alert("Unable to update leave: " + error.message);
+        console.error(error);
+        message.textContent =
+            "Update failed: " + error.message;
     }
 }
 
-// Admin logout
-function logout() {
-    sessionStorage.removeItem("adminAuth");
-    window.location.href = "admin-login.html";
-}
-
-// Load requests when dashboard opens
 loadLeaves();
