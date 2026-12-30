@@ -11,35 +11,50 @@ document.getElementById("adminLoginForm")
     const password = document.getElementById("password").value;
     const message = document.getElementById("message");
 
-    message.textContent = "Checking login...";
+    message.style.color = "#1769d2";
+    message.textContent = "Checking admin login...";
+
+    const auth = btoa(email + ":" + password);
 
     try {
-        const response = await fetch(API_URL + "/api/admin/leaves", {
-            method: "GET",
-            headers: {
-                "Authorization": "Basic " + btoa(email + ":" + password)
+        const response = await fetch(
+            API_URL + "/api/admin/leaves",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Basic " + auth
+                }
             }
-        });
+        );
 
         if (response.ok) {
-            const leaves = await response.json();
+            sessionStorage.setItem("adminAuth", auth);
 
-            if (!sessionStorage.getItem("adminAuth")) {
-                sessionStorage.setItem(
-                    "adminAuth",
-                    btoa(email + ":" + password)
-                );
-            }
+            message.style.color = "green";
+            message.textContent = "Admin login successful!";
 
             window.location.href = "admin.html";
 
-        } else if (response.status === 401 || response.status === 403) {
-            message.textContent = "Invalid admin email or password.";
+        } else if (response.status === 401) {
+            message.style.color = "#c0392b";
+            message.textContent = "Invalid email or password.";
+
+        } else if (response.status === 403) {
+            message.style.color = "#c0392b";
+            message.textContent = "Access denied. Admin account required.";
+
         } else {
-            message.textContent = "Login failed. HTTP " + response.status;
+            message.style.color = "#c0392b";
+            message.textContent =
+                "Server error: HTTP " + response.status +
+                ". Please check Railway logs.";
         }
 
     } catch (error) {
-        message.textContent = "Unable to connect to the server.";
+        console.error("Admin login error:", error);
+
+        message.style.color = "#c0392b";
+        message.textContent =
+            "Connection error. Check server and CORS settings.";
     }
 });
