@@ -1,58 +1,64 @@
+
 const API_URL =
-    "https://employee-leave-management-system-production-24d206bc.up.railway.app";
+"https://employee-leave-management-system-production-24d206bc.up.railway.app";
 
-
-document.getElementById("registerForm")
-    .addEventListener("submit", async function(event) {
+document.getElementById("loginForm")
+.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const message = document.getElementById("message");
+    const email =
+        document.getElementById("email").value.trim();
 
-    const employee = {
-        name: document.getElementById("name").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        password: document.getElementById("password").value
-    };
+    const password =
+        document.getElementById("password").value;
 
-    message.textContent = "Registering...";
+    const message =
+        document.getElementById("message");
+
+    message.textContent = "Signing in...";
 
     try {
+        const credentials = btoa(
+            unescape(encodeURIComponent(email + ":" + password))
+        );
+
         const response = await fetch(
-            API_URL + "/api/employees/register",
+            API_URL + "/api/admin/leaves",
             {
-                method: "POST",
+                method: "GET",
                 headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(employee)
+                    "Authorization": "Basic " + credentials
+                }
             }
         );
 
-        const resultText = await response.text();
-
-        let result = {};
-
-        try {
-            result = JSON.parse(resultText);
-        } catch (error) {
-            result = {};
-        }
-
         if (response.ok) {
-            message.textContent = "Registration successful!";
-            document.getElementById("registerForm").reset();
+            sessionStorage.setItem(
+                "adminAuth",
+                credentials
+            );
+
+            message.textContent = "Admin login successful!";
+
+            window.location.href = "admin.html";
+
+        } else if (response.status === 401) {
+            message.textContent =
+                "Invalid email or password.";
+
+        } else if (response.status === 403) {
+            message.textContent =
+                "This account does not have admin access.";
+
         } else {
             message.textContent =
-                result.message ||
-                result.error ||
-                "Registration failed. HTTP " + response.status;
+                "Login failed. HTTP " + response.status;
         }
 
     } catch (error) {
-        console.error("Registration error:", error);
-
+        console.error("Login error:", error);
         message.textContent =
-            "Connection error: Check Railway server and CORS settings.";
+            "Unable to connect to the server.";
     }
 });
