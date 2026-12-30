@@ -21,31 +21,21 @@ public class DatabaseConfig {
     public DataSource dataSource(
             @Value("${DATABASE_URL}") String databaseUrl) {
 
-        URI uri = URI.create(databaseUrl);
+        if (databaseUrl == null || databaseUrl.isBlank()) {
+            throw new IllegalStateException("DATABASE_URL is missing");
+        }
 
-        String[] credentials = uri.getRawUserInfo().split(":", 2);
+        String normalized = databaseUrl.trim();
 
-        String username = URLDecoder.decode(
-                credentials[0], StandardCharsets.UTF_8);
-
-        String password = URLDecoder.decode(
-                credentials[1], StandardCharsets.UTF_8);
-
-        String database = uri.getPath().substring(1);
-
-        String jdbcUrl = "jdbc:postgresql://"
-                + uri.getHost()
-                + ":" + uri.getPort()
-                + "/" + database;
-
-        if (uri.getRawQuery() != null) {
-            jdbcUrl += "?" + uri.getRawQuery();
+        if (normalized.startsWith("postgresql://")) {
+            normalized = "jdbc:" + normalized;
+        } else if (normalized.startsWith("postgres://")) {
+            normalized = "jdbc:postgresql://" +
+                    normalized.substring("postgres://".length());
         }
 
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl(jdbcUrl);
-        config.setUsername(username);
-        config.setPassword(password);
+        config.setJdbcUrl(normalized);
         config.setDriverClassName("org.postgresql.Driver");
         config.setMaximumPoolSize(5);
 
