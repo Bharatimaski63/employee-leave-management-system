@@ -22,20 +22,46 @@ public class DatabaseConfig {
             @Value("${DATABASE_URL}") String databaseUrl) {
 
         if (databaseUrl == null || databaseUrl.isBlank()) {
-            throw new IllegalStateException("DATABASE_URL is missing");
+            throw new IllegalStateException(
+                    "DATABASE_URL is missing");
         }
 
-        String normalized = databaseUrl.trim();
+        URI uri = URI.create(databaseUrl.trim());
 
-        if (normalized.startsWith("postgresql://")) {
-            normalized = "jdbc:" + normalized;
-        } else if (normalized.startsWith("postgres://")) {
-            normalized = "jdbc:postgresql://" +
-                    normalized.substring("postgres://".length());
+        String userInfo = uri.getRawUserInfo();
+
+        if (userInfo == null) {
+            throw new IllegalStateException(
+                    "Database URL has no username and password");
+        }
+
+        String[] credentials = userInfo.split(":", 2);
+
+        if (credentials.length != 2) {
+            throw new IllegalStateException(
+                    "Invalid database credentials format");
+        }
+
+        String username = URLDecoder.decode(
+                credentials[0], StandardCharsets.UTF_8);
+
+        String password = URLDecoder.decode(
+                credentials[1], StandardCharsets.UTF_8);
+
+        String jdbcUrl = "jdbc:postgresql://"
+                + uri.getHost()
+                + ":" + uri.getPort()
+                + uri.getRawPath();
+
+        if (uri.getRawQuery() != null) {
+            jdbcUrl += "?" + uri.getRawQuery();
         }
 
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl(normalized);
+
+        config.setJdbcUrl(jdbcUrl);
+        config.setUsername(username);
+        config.setPassword(password);
         config.setDriverClassName("org.postgresql.Driver");
         config.setMaximumPoolSize(5);
 
