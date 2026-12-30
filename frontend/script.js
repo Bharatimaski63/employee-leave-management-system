@@ -1,64 +1,61 @@
 
 const API_URL =
-"https://employee-leave-management-system-production-24d206bc.up.railway.app";
+    "https://employee-leave-management-system-production-24d206bc.up.railway.app";
 
-document.getElementById("loginForm")
-.addEventListener("submit", async function(event) {
+document.addEventListener("DOMContentLoaded", function () {
 
-    event.preventDefault();
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
 
-    const email =
-        document.getElementById("email").value.trim();
+    if (!form || !message) {
+        console.error("Registration form not found.");
+        return;
+    }
 
-    const password =
-        document.getElementById("password").value;
+    form.addEventListener("submit", async function (event) {
 
-    const message =
-        document.getElementById("message");
+        event.preventDefault();
 
-    message.textContent = "Signing in...";
+        const employee = {
+            name: document.getElementById("name").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value
+        };
 
-    try {
-        const credentials = btoa(
-            unescape(encodeURIComponent(email + ":" + password))
-        );
+        message.style.color = "#1769d2";
+        message.textContent = "Registering...";
 
-        const response = await fetch(
-            API_URL + "/api/admin/leaves",
-            {
-                method: "GET",
-                headers: {
-                    "Authorization": "Basic " + credentials
+        try {
+            const response = await fetch(
+                API_URL + "/api/employees/register",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(employee)
                 }
-            }
-        );
-
-        if (response.ok) {
-            sessionStorage.setItem(
-                "adminAuth",
-                credentials
             );
 
-            message.textContent = "Admin login successful!";
+            const result = await response.json();
 
-            window.location.href = "admin.html";
+            if (response.ok) {
+                message.style.color = "green";
+                message.textContent = "Registration successful!";
+                form.reset();
+            } else {
+                message.style.color = "red";
+                message.textContent =
+                    result.message ||
+                    result.error ||
+                    "Registration failed: HTTP " + response.status;
+            }
 
-        } else if (response.status === 401) {
+        } catch (error) {
+            console.error(error);
+            message.style.color = "red";
             message.textContent =
-                "Invalid email or password.";
-
-        } else if (response.status === 403) {
-            message.textContent =
-                "This account does not have admin access.";
-
-        } else {
-            message.textContent =
-                "Login failed. HTTP " + response.status;
+                "Connection error. Please check your server.";
         }
-
-    } catch (error) {
-        console.error("Login error:", error);
-        message.textContent =
-            "Unable to connect to the server.";
-    }
+    });
 });
