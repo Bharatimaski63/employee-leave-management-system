@@ -1,4 +1,3 @@
-
 const API_URL =
     "https://employee-leave-management-system-production-24d206bc.up.railway.app";
 
@@ -39,7 +38,13 @@ document.getElementById("leaveForm")
         if (response.ok) {
             message.textContent =
                 "Leave request submitted successfully!";
-            document.getElementById("leaveForm").reset();
+
+            // Clear only leave details.
+            // Keep employee email and password.
+            document.getElementById("startDate").value = "";
+            document.getElementById("endDate").value = "";
+            document.getElementById("reason").value = "";
+
         } else {
             message.textContent =
                 "Submission failed. HTTP " + response.status;
@@ -56,6 +61,15 @@ document.getElementById("historyButton")
     .addEventListener("click", async function() {
 
     const history = document.getElementById("history");
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        history.textContent =
+            "Please enter your employee email and password.";
+        return;
+    }
 
     history.textContent = "Loading leave history...";
 
@@ -92,7 +106,8 @@ document.getElementById("historyButton")
             card.style.border = "1px solid #dce5f2";
 
             const title = document.createElement("h3");
-            title.textContent = "Leave Application #" + leave.id;
+            title.textContent =
+                "Leave Application #" + leave.id;
 
             const details = document.createElement("p");
             details.textContent =
@@ -100,7 +115,8 @@ document.getElementById("historyButton")
                 " | End Date: " + leave.endDate;
 
             const reason = document.createElement("p");
-            reason.textContent = "Reason: " + leave.reason;
+            reason.textContent =
+                "Reason: " + leave.reason;
 
             const status = document.createElement("p");
             status.textContent =
@@ -110,7 +126,8 @@ document.getElementById("historyButton")
 
             const remark = document.createElement("p");
             remark.textContent =
-                "Admin Remark: " + (leave.adminRemark || "No remark yet");
+                "Admin Remark: " +
+                (leave.adminRemark || "No remark yet");
 
             card.append(title, details, reason, status, remark);
             history.appendChild(card);
